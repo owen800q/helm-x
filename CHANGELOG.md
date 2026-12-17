@@ -5,7 +5,7 @@
 ### macOS 版（Intel / Apple Silicon）
 - **构建**：恢复 `build/darwin/`（Wails v3 beta.26 模板的 `Taskfile.yml`、`Info.plist` / `Info.dev.plist`、DMG 素材），根 `Taskfile.yml` 增加 `darwin` include，`wails3 task build` / `package` 在 macOS 上可用。
 - **脚本**：新增 `scripts/build-macos.sh`：前端构建 → 绑定（有 `wails3` 时）→ `CGO_ENABLED=1 go build -tags production`（`ARCH=amd64|arm64|universal`，最低 macOS 12）→ 组装 `bin/helmx.app`、ad-hoc 签名 → `dist-release/helmx-<版本>-macos-<架构>.zip` 与 `.sha256`。
-- **CI**：新增 `.github/workflows/release-macos.yml`，在 `macos-15-intel`（amd64）与 `macos-latest`（arm64）上构建、校验架构与签名、跑 `helmx help` 冒烟；推送 `v*` 标签时把 zip 附加到 GitHub Release，也可手动触发。
+- **CI**：新增 `.github/workflows/release-macos.yml`，在 `macos-15-intel`（amd64）与 `macos-latest`（arm64，PR 上不跑）上构建、校验架构与签名、跑 `helmx help` 冒烟；推送 `v*` 标签时把 zip 附加到 GitHub Release，也可手动触发。
 - **行为**：macOS 上关闭最后一个窗口即退出（`ApplicationShouldTerminateAfterLastWindowClosed`），与 Windows/Linux 一致，保证退出时还原 codex 配置。
 - **未验证**：本轮未在 Mac 真机上运行；安装包未做 Developer ID 签名/公证，首次打开需右键 → 打开或 `xattr -dr com.apple.quarantine`。
 
