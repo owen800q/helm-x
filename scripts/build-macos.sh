@@ -45,7 +45,7 @@ esac
 ARCH="${ARCH:-$HOST_ARCH}"
 case "$ARCH" in
   amd64|arm64|universal) ;;
-  *) echo "错误：不支持的 ARCH=$ARCH（可选 amd64 / arm64 / universal）。" >&2; exit 1 ;;
+  *) echo "错误：不支持的 ARCH=${ARCH}（可选 amd64 / arm64 / universal）。" >&2; exit 1 ;;
 esac
 
 if [ -z "${VERSION:-}" ]; then
@@ -61,7 +61,7 @@ export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-12.0}"
 log 1/5 "检查构建依赖"
 for bin in go npm clang codesign ditto; do
   if ! command -v "$bin" >/dev/null 2>&1; then
-    echo "错误：未找到 $bin。" >&2
+    echo "错误：未找到 ${bin}。" >&2
     [ "$bin" = clang ] && echo "请先安装 Xcode Command Line Tools：xcode-select --install" >&2
     exit 1
   fi
@@ -108,7 +108,7 @@ if [ "$ARCH" = universal ]; then
   lipo -create -output bin/helmx bin/helmx-amd64 bin/helmx-arm64
   rm -f bin/helmx-amd64 bin/helmx-arm64
 else
-  log 4/5 "链接 bin/helmx（darwin/$ARCH）"
+  log 4/5 "链接 bin/helmx（darwin/${ARCH}）"
   build_arch "$ARCH" bin/helmx
 fi
 
