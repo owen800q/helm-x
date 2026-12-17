@@ -3,8 +3,8 @@ version: '3'
 # helm-x 构建任务。
 # 结构与 wails3 生成的模板一致（includes 指向 build/ 下的平台 Taskfile）。
 #
-#   wails3 task build      构建（Windows: bin/helmx.exe；Linux: bin/helmx）
-#   wails3 task package    打包（Windows: NSIS；Linux: AppImage / deb / rpm）
+#   wails3 task build      构建（Windows: bin/helmx.exe；Linux/macOS: bin/helmx）
+#   wails3 task package    打包（Windows: NSIS；Linux: AppImage / deb / rpm；macOS: bin/helmx.app）
 #   wails3 task dev        开发模式（前端热重载）
 
 vars:
@@ -18,6 +18,7 @@ includes:
   common: ./build/Taskfile.yml
   windows: ./build/windows/Taskfile.yml
   linux: ./build/linux/Taskfile.yml
+  darwin: ./build/darwin/Taskfile.yml
 
 tasks:
   build:
@@ -26,7 +27,7 @@ tasks:
       - task: "{{.GOOS}}:build"
 
   package:
-    summary: 打包生产版本（Windows 为 NSIS；Linux 为 AppImage / deb / rpm）
+    summary: 打包生产版本（Windows 为 NSIS；Linux 为 AppImage / deb / rpm；macOS 为 .app）
     cmds:
       - task: "{{.GOOS}}:package"
 

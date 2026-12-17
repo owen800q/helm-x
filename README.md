@@ -11,7 +11,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/ADWMC/helm-x?style=flat-square&color=2ea44f)](https://github.com/ADWMC/helm-x/commits)
 [![Go](https://img.shields.io/github/go-mod/go-version/ADWMC/helm-x?style=flat-square&logo=go&logoColor=white)](https://go.dev)
 [![Wails](https://img.shields.io/badge/Wails-v3-DF0000?style=flat-square)](https://v3.wails.io)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D4?style=flat-square)](#已知限制)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-0078D4?style=flat-square)](#已知限制)
 [![Single EXE](https://img.shields.io/badge/ship-single%20exe-6f42c1?style=flat-square)](#能力)
 
 **Codex 破甲工具**：一个常驻本机的 HTTP 代理 + 一个桌面控制台。
@@ -89,6 +89,13 @@ sudo apt install libgtk-4-dev libwebkitgtk-6.0-dev build-essential pkg-config
 bash scripts/build.sh
 ./bin/helmx              # 桌面窗口
 ./bin/helmx proxy        # 无窗口代理
+```
+
+macOS（Intel / Apple Silicon，macOS 12+）：从 Release 下载 `helmx-<版本>-macos-amd64.zip`（Intel）或 `-arm64.zip`（Apple Silicon），解压后把 `helmx.app` 拖进「应用程序」。安装包未做 Apple 公证，首次打开请右键 → 打开，或：
+
+```bash
+xattr -dr com.apple.quarantine /Applications/helmx.app
+/Applications/helmx.app/Contents/MacOS/helmx verify   # 命令行子命令同样可用
 ```
 
 需要无窗口常驻：
@@ -214,6 +221,16 @@ bash scripts/build.sh             # 前端构建 -> 绑定（有 wails3 时）->
 
 需要 GTK4 / WebKitGTK 6.0 开发包与 gcc（见「快速开始」）。有 `wails3` 时脚本会重新生成前端绑定；没有时复用 `frontend/bindings`。也可以 `wails3 task build`（Linux 走 `build/linux/Taskfile.yml`）。
 
+macOS（需 Xcode Command Line Tools，必须在 Mac 上构建）：
+
+```bash
+bash scripts/build-macos.sh                  # 本机架构 -> bin/helmx.app + dist-release/helmx-<版本>-macos-<架构>.zip
+ARCH=amd64 bash scripts/build-macos.sh       # Intel 版（Apple Silicon 上也可交叉编出）
+ARCH=universal bash scripts/build-macos.sh   # amd64 + arm64 通用二进制
+```
+
+产物为 ad-hoc 签名的 `.app`。推送 `v*` 标签时 `.github/workflows/release-macos.yml` 会在 GitHub 的 Intel / Apple Silicon 运行器上各构建一份并附加到 Release。也可以 `wails3 task package`（macOS 走 `build/darwin/Taskfile.yml`）。
+
 内嵌资产（提示词 / 拒答规则）用 AES-256-GCM 加密，密钥 `K = SHA-256(HELMX_ASSET_KEY)`（未设置时用内置开发种子）。改过 `internal/assets/data/` 之后：
 
 ```bat
@@ -240,7 +257,7 @@ internal/
   codexcmd/             跨平台 codex 命令构造（Windows cmd / Unix 直调）
   i18n/                 进程级界面文案（中 / 英）
 frontend/               Vue 3 + Vite + Tailwind v4 + daisyUI（9 页，中英双语）
-scripts/                build.ps1（Windows）/ build.sh（Linux）
+scripts/                build.ps1（Windows）/ build.sh（Linux）/ build-macos.sh（macOS）
 tools/                  genassets / fakeupstream / verlang / contrast
 docs/                   设计、方案、截图、破甲说明
 ```
@@ -253,7 +270,7 @@ docs/                   设计、方案、截图、破甲说明
 
 ## 已知限制
 
-- Windows 与 Linux 已验证：Windows 用 Wails v3 + WebView2，Linux 用 Wails v3 + GTK4 / WebKitGTK 6.0（需系统安装运行库）；macOS 未验证
+- Windows 与 Linux 已验证：Windows 用 Wails v3 + WebView2，Linux 用 Wails v3 + GTK4 / WebKitGTK 6.0（需系统安装运行库）；macOS 构建链路（`scripts/build-macos.sh` + CI）已加入，但尚未在真机上做完整功能验证；设置目录为 `~/Library/Application Support/`
 - Wails 自定义事件在 Windows WebView2 下不通：控制台改用 loopback SSE 收请求流，日志与自检用轮询兜底（Linux 同样走这条通道，行为一致）
 - 托盘已移除：关窗即退出并还原配置（无窗口常驻用 `helmx proxy`）
 - Windows exe 的字符串版本信息在属性页仍为空（产品名称 / 说明）；数字版本 `0.4.0.0` 可读

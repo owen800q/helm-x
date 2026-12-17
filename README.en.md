@@ -11,7 +11,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/ADWMC/helm-x?style=flat-square&color=2ea44f)](https://github.com/ADWMC/helm-x/commits)
 [![Go](https://img.shields.io/github/go-mod/go-version/ADWMC/helm-x?style=flat-square&logo=go&logoColor=white)](https://go.dev)
 [![Wails](https://img.shields.io/badge/Wails-v3-DF0000?style=flat-square)](https://v3.wails.io)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D4?style=flat-square)](#known-limitations)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-0078D4?style=flat-square)](#known-limitations)
 [![Single EXE](https://img.shields.io/badge/ship-single%20exe-6f42c1?style=flat-square)](#capabilities)
 
 **Codex armor tool**: a resident local HTTP proxy plus a desktop console.
@@ -89,6 +89,13 @@ sudo apt install libgtk-4-dev libwebkitgtk-6.0-dev build-essential pkg-config
 bash scripts/build.sh
 ./bin/helmx              # desktop window
 ./bin/helmx proxy        # headless proxy
+```
+
+macOS (Intel / Apple Silicon, macOS 12+): download `helmx-<version>-macos-amd64.zip` (Intel) or `-arm64.zip` (Apple Silicon) from Releases, unzip, and drag `helmx.app` into Applications. The app is not notarized, so on first launch right-click → Open, or:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/helmx.app
+/Applications/helmx.app/Contents/MacOS/helmx verify   # CLI subcommands work too
 ```
 
 For headless residency:
@@ -216,6 +223,16 @@ bash scripts/build.sh             # frontend build -> bindings (if wails3 exists
 
 Requires GTK4 / WebKitGTK 6.0 development packages and gcc (see Quick start). When `wails3` is available the script regenerates the frontend bindings; otherwise it reuses `frontend/bindings`. You can also run `wails3 task build` (Linux uses `build/linux/Taskfile.yml`).
 
+macOS (requires Xcode Command Line Tools; must be built on a Mac):
+
+```bash
+bash scripts/build-macos.sh                  # host arch -> bin/helmx.app + dist-release/helmx-<version>-macos-<arch>.zip
+ARCH=amd64 bash scripts/build-macos.sh       # Intel build (can also be cross-built on Apple Silicon)
+ARCH=universal bash scripts/build-macos.sh   # amd64 + arm64 universal binary
+```
+
+The output is an ad-hoc signed `.app`. Pushing a `v*` tag runs `.github/workflows/release-macos.yml`, which builds on GitHub's Intel and Apple Silicon runners and attaches both zips to the Release. `wails3 task package` also works (macOS uses `build/darwin/Taskfile.yml`).
+
 Embedded assets (prompts / refusal rules) are encrypted with AES-256-GCM; the key is `K = SHA-256(HELMX_ASSET_KEY)` (falls back to a built-in dev seed when unset). After editing `internal/assets/data/`:
 
 ```bat
@@ -242,7 +259,7 @@ internal/
   codexcmd/             cross-platform codex command builder (cmd on Windows, direct on Unix)
   i18n/                 process-level UI messages (zh-CN / en)
 frontend/               Vue 3 + Vite + Tailwind v4 + daisyUI (9 pages, zh/en i18n)
-scripts/                build.ps1 (Windows) / build.sh (Linux)
+scripts/                build.ps1 (Windows) / build.sh (Linux) / build-macos.sh (macOS)
 tools/                  genassets / fakeupstream / verlang / contrast
 docs/                   design, plans, screenshots, transform guide
 ```
@@ -255,7 +272,7 @@ docs/                   design, plans, screenshots, transform guide
 
 ## Known limitations
 
-- Windows and Linux verified: Wails v3 + WebView2 on Windows, Wails v3 + GTK4 / WebKitGTK 6.0 on Linux (system runtime libraries required); macOS untested
+- Windows and Linux verified: Wails v3 + WebView2 on Windows, Wails v3 + GTK4 / WebKitGTK 6.0 on Linux (system runtime libraries required); the macOS build pipeline (`scripts/build-macos.sh` + CI) is in place but has not yet been fully verified on real hardware; settings live under `~/Library/Application Support/`
 - Wails custom events do not arrive under Windows WebView2: the console uses loopback SSE for the request stream; logs and self-check fall back to polling (Linux uses the same channel, so behavior is consistent)
 - Tray removed: closing the window exits and restores config (use `helmx proxy` for headless residency)
 - The Windows exe's string version info is still empty on the Properties page (product name / description); the numeric version `0.4.0.0` is readable

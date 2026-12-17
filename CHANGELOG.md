@@ -2,6 +2,13 @@
 
 ## 未发布
 
+### macOS 版（Intel / Apple Silicon）
+- **构建**：恢复 `build/darwin/`（Wails v3 beta.26 模板的 `Taskfile.yml`、`Info.plist` / `Info.dev.plist`、DMG 素材），根 `Taskfile.yml` 增加 `darwin` include，`wails3 task build` / `package` 在 macOS 上可用。
+- **脚本**：新增 `scripts/build-macos.sh`：前端构建 → 绑定（有 `wails3` 时）→ `CGO_ENABLED=1 go build -tags production`（`ARCH=amd64|arm64|universal`，最低 macOS 12）→ 组装 `bin/helmx.app`、ad-hoc 签名 → `dist-release/helmx-<版本>-macos-<架构>.zip` 与 `.sha256`。
+- **CI**：新增 `.github/workflows/release-macos.yml`，在 `macos-15-intel`（amd64）与 `macos-latest`（arm64）上构建、校验架构与签名、跑 `helmx help` 冒烟；推送 `v*` 标签时把 zip 附加到 GitHub Release，也可手动触发。
+- **行为**：macOS 上关闭最后一个窗口即退出（`ApplicationShouldTerminateAfterLastWindowClosed`），与 Windows/Linux 一致，保证退出时还原 codex 配置。
+- **未验证**：本轮未在 Mac 真机上运行；安装包未做 Developer ID 签名/公证，首次打开需右键 → 打开或 `xattr -dr com.apple.quarantine`。
+
 ### 修复：config.toml 含 `[[array of tables]]` 时整份配置被拒绝（#10 / #11）
 - `internal/codexcfg` 不再在解析阶段拒绝 `[[array of tables]]`。Codex 桌面版改技能开关、或 cc-switch 切 provider 都会把 `config.toml` 重写成 `[[skills.config]]` 之类形态，旧实现整份拒绝 → `helmx verify` 第 2 项必 FAIL，`apply` / 守护 / 代理启动全线失败。
 - 新增 `LineArrayTable` 与 `Line.ReadOnly`：识别结构、原样保留字节，但数组表元素内的行**不参与任何点修改**（`Get` / `SetString` / `SetRaw` 跳过，`Tables()` / `HasTable()` 不把数组表算作普通表）。理由同 ADR-001「不解析值语义」：数组表元素没有稳定的键路径（同名键出现在多个元素里，TOML 规定后续引用指向最近定义的元素），猜错会改到用户别的配置。
