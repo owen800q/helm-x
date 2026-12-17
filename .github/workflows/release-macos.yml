@@ -1,11 +1,19 @@
 name: release-macos
 
 # 构建 macOS 版（Intel / Apple Silicon），推送 v* 标签时附加到对应 GitHub Release。
-# 也可在 Actions 页手动运行（workflow_dispatch），产物在本次运行的 Artifacts 里下载。
+# 改到 macOS 构建链路的 PR 会自动构建；合入默认分支后也可在 Actions 页手动运行（workflow_dispatch），产物在本次运行的 Artifacts 里下载。
 
 on:
   push:
     tags: ['v*']
+  # 改到 macOS 构建链路的 PR 也跑一遍（只构建+冒烟，不发布）
+  pull_request:
+    paths:
+      - '.github/workflows/release-macos.yml'
+      - 'scripts/build-macos.sh'
+      - 'build/darwin/**'
+      - 'go.mod'
+      - 'go.sum'
   workflow_dispatch:
 
 permissions:
