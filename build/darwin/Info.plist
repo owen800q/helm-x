@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>CFBundlePackageType</key>
+            <string>APPL</string>
+        <key>CFBundleName</key>
+            <string>helm-x</string>
+        <key>CFBundleDisplayName</key>
+            <string>helm-x</string>
+        <key>CFBundleExecutable</key>
+            <string>helmx</string>
+        <key>CFBundleIdentifier</key>
+            <string>io.github.adwmc.helmx</string>
+        <key>CFBundleVersion</key>
+            <string>0.4.0</string>
+        <key>CFBundleShortVersionString</key>
+            <string>0.4.0</string>
+        <key>CFBundleGetInfoString</key>
+            <string>codex 本地映射层</string>
+        <key>CFBundleIconFile</key>
+            <string>icons</string>
+        <key>LSMinimumSystemVersion</key>
+            <string>12.0.0</string>
+        <key>NSHighResolutionCapable</key>
+            <string>true</string>
+        <key>NSHumanReadableCopyright</key>
+            <string>(c) helm-x contributors</string>
+    </dict>
+</plist>

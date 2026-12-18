@@ -112,6 +112,12 @@ func New(opts Options) (*App, error) {
 		// 原 HWND 被销毁、只剩 202×56 残窗，Show/UnMinimise/ShowWindow(SW_RESTORE)
 		// 全复原不回来 —— 结果是"窗口没了、进程还在、界面再也打不开"。
 		// 需要无窗口常驻时用命令行 `helmx proxy`。
+		//
+		// macOS 默认关最后一个窗口不退出（进程留在 Dock），这里与 Windows/Linux 对齐：
+		// 关窗即退出，保证 OnShutdown 一定还原 codex 配置。
+		Mac: application.MacOptions{
+			ApplicationShouldTerminateAfterLastWindowClosed: true,
+		},
 	})
 
 	a.wails = app
